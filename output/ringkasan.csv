@@ -1,0 +1,5 @@
+Metrik,Semua fitur (baseline),Fitur terpilih GWO
+Akurasi,0.9500 ± 0.0202,0.9459 ± 0.0255
+Macro-F1,0.9368 ± 0.0321,0.9342 ± 0.0398
+Weighted-F1,0.9494 ± 0.0204,0.9457 ± 0.0258
+Jumlah fitur,34.0,7.9 ± 1.9
