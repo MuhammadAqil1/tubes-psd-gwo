@@ -1,4 +1,4 @@
-"""Reusable Plotly chart builders with vibrant, modern visual styling."""
+"""Reusable Plotly chart builders with vibrant, collision-free visual styling."""
 
 from __future__ import annotations
 
@@ -30,18 +30,41 @@ GROUP_COLORS = {
 }
 
 
-def _apply_base_layout(fig: go.Figure, height: int = 400, title: str | None = None) -> go.Figure:
+def _apply_base_layout(
+    fig: go.Figure,
+    height: int = 400,
+    title: str | None = None,
+    has_legend: bool = False,
+) -> go.Figure:
+    bottom_margin = 74 if has_legend else 32
+    top_margin = 56 if title else 42
     fig.update_layout(
-        title=dict(text=title, x=0.0, font=dict(size=16, color="#0F172A")) if title else None,
+        title=dict(
+            text=title,
+            x=0.0,
+            y=0.97,
+            xanchor="left",
+            yanchor="top",
+            font=dict(size=15, color="#0F172A"),
+        )
+        if title
+        else None,
         height=height,
-        margin=dict(l=20, r=20, t=50 if title else 28, b=20),
+        margin=dict(l=24, r=28, t=top_margin, b=bottom_margin),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(248, 250, 252, 0.7)",
         font=dict(size=12, color="#1E293B"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        legend=dict(
+            orientation="h",
+            yanchor="top",
+            y=-0.20,
+            xanchor="center",
+            x=0.5,
+            bgcolor="rgba(255,255,255,0.6)",
+        ),
     )
-    fig.update_xaxes(showgrid=True, gridcolor="rgba(148,163,184,0.22)", zeroline=False)
-    fig.update_yaxes(showgrid=True, gridcolor="rgba(148,163,184,0.22)", zeroline=False)
+    fig.update_xaxes(showgrid=True, gridcolor="rgba(148,163,184,0.22)", zeroline=False, automargin=True)
+    fig.update_yaxes(showgrid=True, gridcolor="rgba(148,163,184,0.22)", zeroline=False, automargin=True)
     return fig
 
 
@@ -75,13 +98,13 @@ def plot_overview_metrics() -> go.Figure:
         )
     )
     fig.update_layout(barmode="group")
-    fig.update_yaxes(title_text="Skor (%)", range=[85, 100])
-    return _apply_base_layout(fig, height=340, title="Performa Klasifikasi: Baseline vs Binary GWO")
+    fig.update_yaxes(title_text="Skor (%)", range=[85, 100.8])
+    return _apply_base_layout(fig, height=370, title="Performa Klasifikasi: Baseline vs Binary GWO", has_legend=True)
 
 
 def plot_feature_reduction_donut() -> go.Figure:
-    """Donut chart visualizing 77.1% feature reduction from 34 features."""
-    labels = ["Histopatologi Dipilih (5,8)", "Klinis Dipilih (2,0)", "Fitur Direduksi (26,2)"]
+    """Donut chart visualizing 77.1% feature reduction from 34 features without label clipping."""
+    labels = ["Histopatologi (5,8)", "Klinis (2,0)", "Direduksi (26,2)"]
     values = [5.8, 2.0, 26.2]
     colors = [HISTO_COLOR, CLINICAL_COLOR, "#CBD5E1"]
 
@@ -91,8 +114,9 @@ def plot_feature_reduction_donut() -> go.Figure:
             values=values,
             hole=0.58,
             marker=dict(colors=colors, line=dict(color="#FFFFFF", width=2)),
-            textinfo="label+percent",
-            textposition="outside",
+            textinfo="percent",
+            textposition="inside",
+            insidetextorientation="horizontal",
             hovertemplate="<b>%{label}</b><br>Proporsi: %{percent}<extra></extra>",
         )
     )
@@ -100,11 +124,12 @@ def plot_feature_reduction_donut() -> go.Figure:
         text="<b>77,1%</b><br>Reduksi",
         x=0.5,
         y=0.5,
-        font=dict(size=18, color="#4F46E5"),
+        font=dict(size=17, color="#4F46E5"),
         showarrow=False,
     )
-    fig.update_layout(showlegend=False)
-    return _apply_base_layout(fig, height=340, title="Efisiensi Dimensi (34 → 7,8 Fitur)")
+    fig = _apply_base_layout(fig, height=370, title="Efisiensi Dimensi (34 → 7,8 Fitur)", has_legend=True)
+    fig.update_layout(showlegend=True, legend=dict(y=-0.14))
+    return fig
 
 
 def plot_class_distribution(df: pd.DataFrame, class_names: dict[int, str]) -> go.Figure:
@@ -122,7 +147,7 @@ def plot_class_distribution(df: pd.DataFrame, class_names: dict[int, str]) -> go
             hovertemplate="<b>%{x}</b><br>Jumlah: %{y} pasien<extra></extra>",
         )
     )
-    fig.update_yaxes(title_text="Jumlah Sampel", range=[0, counts.max() * 1.2])
+    fig.update_yaxes(title_text="Jumlah Sampel", range=[0, counts.max() * 1.22])
     fig.update_xaxes(title_text="Kelas Penyakit")
     return _apply_base_layout(fig, height=380, title="Distribusi 6 Kelas Penyakit Erythemato-Squamous")
 
@@ -181,14 +206,14 @@ def plot_correlation_heatmap(corr_df: pd.DataFrame) -> go.Figure:
         )
     )
     fig.update_layout(
-        title=dict(text="Heatmap Korelasi Pearson (34 Fitur)", x=0.0, font=dict(size=16, color="#0F172A")),
+        title=dict(text="Heatmap Korelasi Pearson (34 Fitur)", x=0.0, font=dict(size=15, color="#0F172A")),
         height=660,
-        margin=dict(l=20, r=20, t=48, b=20),
+        margin=dict(l=24, r=24, t=52, b=24),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
     )
-    fig.update_xaxes(tickfont=dict(size=9), tickangle=45)
-    fig.update_yaxes(tickfont=dict(size=9), autorange="reversed")
+    fig.update_xaxes(tickfont=dict(size=9), tickangle=45, automargin=True)
+    fig.update_yaxes(tickfont=dict(size=9), autorange="reversed", automargin=True)
     return fig
 
 
@@ -230,10 +255,16 @@ def plot_convergence_milestones(conv_df: pd.DataFrame) -> go.Figure:
             hovertemplate="Iterasi %{x}<br>Min Fitness: %{y:.4f}<extra></extra>",
         )
     )
-    fig.add_vline(x=34, line_dash="dot", line_color="#4F46E5", annotation_text="Stabil (Iter 34)")
+    fig.add_vline(
+        x=34,
+        line_dash="dot",
+        line_color="#4F46E5",
+        annotation_text="Stabil (Iter 34)",
+        annotation_position="top right",
+    )
     fig.update_xaxes(title_text="Iterasi GWO", dtick=5)
     fig.update_yaxes(title_text="Nilai Fitness")
-    return _apply_base_layout(fig, height=390, title="Kurva Konvergensi Fitness GWO (10 Run)")
+    return _apply_base_layout(fig, height=410, title="Kurva Konvergensi Fitness GWO (10 Run)", has_legend=True)
 
 
 def plot_per_run_comparison(runs_df: pd.DataFrame) -> go.Figure:
@@ -299,7 +330,7 @@ def plot_per_run_comparison(runs_df: pd.DataFrame) -> go.Figure:
     fig.update_xaxes(title_text="Run ke-", dtick=1, row=1, col=2)
     fig.update_yaxes(title_text="Akurasi (%)", range=[88, 100], row=1, col=1)
     fig.update_yaxes(title_text="Jumlah Fitur", range=[0, 14], row=1, col=2)
-    return _apply_base_layout(fig, height=400)
+    return _apply_base_layout(fig, height=430, has_legend=True)
 
 
 def plot_feature_frequency(freq_df: pd.DataFrame) -> go.Figure:
@@ -318,10 +349,16 @@ def plot_feature_frequency(freq_df: pd.DataFrame) -> go.Figure:
             hovertemplate="<b>%{y}</b><br>Kelompok: %{customdata}<br>Terpilih: %{x}/10 run<extra></extra>",
         )
     )
-    fig.add_vline(x=5, line_dash="dash", line_color="#4F46E5", annotation_text="Konsensus ≥5")
-    fig.update_xaxes(title_text="Frekuensi Terpilih (dari 10 Run)", range=[0, 12.2], dtick=2)
+    fig.add_vline(
+        x=5,
+        line_dash="dash",
+        line_color="#4F46E5",
+        annotation_text="Konsensus ≥5",
+        annotation_position="top right",
+    )
+    fig.update_xaxes(title_text="Frekuensi Terpilih (dari 10 Run)", range=[0, 12.6], dtick=2)
     fig.update_yaxes(title_text="")
-    height = max(360, 25 * len(ordered) + 90)
+    height = max(370, 25 * len(ordered) + 95)
     return _apply_base_layout(fig, height=height, title="Frekuensi Pemilihan Fitur Binary GWO")
 
 
@@ -384,13 +421,13 @@ def plot_confusion_matrices(cm_base: np.ndarray, cm_gwo: np.ndarray, labels: lis
         row=1,
         col=2,
     )
-    fig.update_yaxes(autorange="reversed", title_text="Aktual", row=1, col=1)
-    fig.update_yaxes(autorange="reversed", row=1, col=2)
-    fig.update_xaxes(title_text="Prediksi", tickangle=30, row=1, col=1)
-    fig.update_xaxes(title_text="Prediksi", tickangle=30, row=1, col=2)
+    fig.update_yaxes(autorange="reversed", title_text="Aktual", row=1, col=1, automargin=True)
+    fig.update_yaxes(autorange="reversed", row=1, col=2, automargin=True)
+    fig.update_xaxes(title_text="Prediksi", tickangle=30, row=1, col=1, automargin=True)
+    fig.update_xaxes(title_text="Prediksi", tickangle=30, row=1, col=2, automargin=True)
     fig.update_layout(
         height=470,
-        margin=dict(l=20, r=20, t=50, b=30),
+        margin=dict(l=24, r=24, t=54, b=36),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
     )
@@ -411,6 +448,15 @@ def plot_prior_studies_comparison() -> go.Figure:
     feats = [34, 34, 34, 34, 18, 11, 7.8]
     accs = [96.20, 96.72, 94.84, 95.00, 99.45, 100.00, 94.59]
     colors = ["#94A3B8", "#94A3B8", "#94A3B8", BASELINE_COLOR, "#0EA5E9", "#10B981", GWO_COLOR]
+    positions = [
+        "middle left",
+        "top left",
+        "bottom left",
+        "middle right",
+        "top center",
+        "bottom right",
+        "top right",
+    ]
 
     fig = go.Figure(
         go.Scatter(
@@ -418,18 +464,18 @@ def plot_prior_studies_comparison() -> go.Figure:
             y=accs,
             mode="markers+text",
             text=studies,
-            textposition=["top left", "middle left", "bottom left", "middle left", "top center", "bottom right", "top right"],
+            textposition=positions,
             marker=dict(
-                size=[14, 14, 14, 18, 16, 16, 24],
+                size=[13, 13, 13, 17, 15, 15, 22],
                 color=colors,
                 line=dict(color="#FFFFFF", width=2),
             ),
             hovertemplate="<b>%{text}</b><br>Fitur: %{x}<br>Akurasi: %{y:.2f}%<extra></extra>",
         )
     )
-    fig.update_xaxes(title_text="Jumlah Fitur (lebih kiri lebih ringkas)", range=[2, 38])
-    fig.update_yaxes(title_text="Akurasi (%)", range=[92, 101.5])
-    return _apply_base_layout(fig, height=360, title="Posisi Proyek GWO vs Studi Terdahulu")
+    fig.update_xaxes(title_text="Jumlah Fitur (lebih kiri lebih ringkas)", range=[2, 42])
+    fig.update_yaxes(title_text="Akurasi (%)", range=[93.2, 101.4])
+    return _apply_base_layout(fig, height=370, title="Posisi Proyek GWO vs Studi Terdahulu")
 
 
 def plot_single_live_curve(curve: np.ndarray) -> go.Figure:
@@ -469,6 +515,6 @@ def plot_prediction_probabilities(prob_df: pd.DataFrame) -> go.Figure:
             hovertemplate="<b>%{y}</b><br>Probabilitas: %{x:.1f}%<extra></extra>",
         )
     )
-    fig.update_xaxes(title_text="Probabilitas (%)", range=[0, 115])
+    fig.update_xaxes(title_text="Probabilitas (%)", range=[0, 118])
     fig.update_yaxes(title_text="")
-    return _apply_base_layout(fig, height=280, title="Distribusi Probabilitas Prediksi")
+    return _apply_base_layout(fig, height=290, title="Distribusi Probabilitas Prediksi")
